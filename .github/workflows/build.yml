@@ -44,7 +44,11 @@ jobs:
 
       - name: 安装协议库
         run: |
-          git clone --depth 1 https://github.com/xiaowu-iot/iot-protocols.git "$RUNNER_TEMP/iot-protocols"
+          # 内核依赖 0.1.0-SNAPSHOT；协议库 main 已升到 0.2.x，固定到匹配版本的 commit 避免漂移
+          git init -q "$RUNNER_TEMP/iot-protocols"
+          git -C "$RUNNER_TEMP/iot-protocols" remote add origin https://github.com/xiaowu-iot/iot-protocols.git
+          git -C "$RUNNER_TEMP/iot-protocols" fetch -q --depth 1 origin 45d115efa77f9a434a121bfc8ec514be87b0c2d8
+          git -C "$RUNNER_TEMP/iot-protocols" checkout -q FETCH_HEAD
           mvn -B -q -f "$RUNNER_TEMP/iot-protocols/pom.xml" install -DskipTests
 
       - name: 打包内核、前端、精简 JRE
@@ -158,7 +162,11 @@ jobs:
 
       - name: 安装协议库
         run: |
-          git clone --depth 1 https://github.com/xiaowu-iot/iot-protocols.git "$RUNNER_TEMP/iot-protocols"
+          # 内核依赖 0.1.0-SNAPSHOT；协议库 main 已升到 0.2.x，固定到匹配版本的 commit 避免漂移
+          git init -q "$RUNNER_TEMP/iot-protocols"
+          git -C "$RUNNER_TEMP/iot-protocols" remote add origin https://github.com/xiaowu-iot/iot-protocols.git
+          git -C "$RUNNER_TEMP/iot-protocols" fetch -q --depth 1 origin 45d115efa77f9a434a121bfc8ec514be87b0c2d8
+          git -C "$RUNNER_TEMP/iot-protocols" checkout -q FETCH_HEAD
           mvn -B -q -f "$RUNNER_TEMP/iot-protocols/pom.xml" install -DskipTests
 
       - name: 打包内核、前端、精简 JRE
@@ -252,7 +260,11 @@ jobs:
 
       - name: 安装协议库
         run: |
-          git clone --depth 1 https://github.com/xiaowu-iot/iot-protocols.git "$RUNNER_TEMP/iot-protocols"
+          # 内核依赖 0.1.0-SNAPSHOT；协议库 main 已升到 0.2.x，固定到匹配版本的 commit 避免漂移
+          git init -q "$RUNNER_TEMP/iot-protocols"
+          git -C "$RUNNER_TEMP/iot-protocols" remote add origin https://github.com/xiaowu-iot/iot-protocols.git
+          git -C "$RUNNER_TEMP/iot-protocols" fetch -q --depth 1 origin 45d115efa77f9a434a121bfc8ec514be87b0c2d8
+          git -C "$RUNNER_TEMP/iot-protocols" checkout -q FETCH_HEAD
           mvn -B -q -f "$RUNNER_TEMP/iot-protocols/pom.xml" install -DskipTests
 
       - name: 打包内核、前端、精简 JRE

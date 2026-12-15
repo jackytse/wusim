@@ -59,7 +59,7 @@ build_core() {
   fi
   cp -r "$ROOT/app/dist" "$PKG/app/$VERSION/web"
 
-  echo "== 生成精简 JRE（$MODULES）"
+  echo "== 生成精简 JRE（${MODULES}）"
   "$JAVA_HOME/bin/jlink$EXE" --add-modules "$MODULES" --strip-debug --no-man-pages --no-header-files \
     --compress zip-6 --generate-cds-archive --output "$PKG/runtime/$JRE_VERSION"
 

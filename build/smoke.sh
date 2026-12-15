@@ -36,7 +36,7 @@ wait_for() { # wait_for 秒数 说明 命令...
     if "$@" > /dev/null 2>&1; then echo "✓ $what"; return 0; fi
     sleep 0.2
   done
-  echo "✗ $what（等了 $secs 秒）"; echo '--- core.log'; cat "$WORK/core.log"; echo '--- platform.log'; cat "$WORK/platform.log"; exit 1
+  echo "✗ ${what}（等了 ${secs} 秒）"; echo '--- core.log'; cat "$WORK/core.log"; echo '--- platform.log'; cat "$WORK/platform.log"; exit 1
 }
 
 wait_for 30 "内核就绪" grep -q WUSIM_READY "$WORK/core.log"

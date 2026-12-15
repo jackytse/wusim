@@ -107,9 +107,12 @@ build_portable() {
     [ -d "$shell_bin" ] || { echo "macOS 要传 .app 目录：$shell_bin"; exit 1; }
     cp -r "$shell_bin" "$dir/Wusim.app"
     local res="$dir/Wusim.app/Contents/Resources"
+    # tauri 已按 tauri.conf.json 的 resources 把 current.json/app/runtime 打进 .app，
+    # 这里只校验（不能覆盖：JRE 的 legal/ 里有只读文件，cp 会 Permission denied）
+    for f in current.json app runtime; do
+      [ -e "$res/$f" ] || { echo ".app 里缺资源 $f，检查 tauri.conf.json 的 bundle.resources"; exit 1; }
+    done
     : > "$res/portable"
-    cp "$PKG/current.json" "$res/"
-    cp -r "$PKG/app" "$PKG/runtime" "$res/"
     # macOS 不发布 shell 组件包：自动更新替换 .app 内的二进制会破坏资源结构，内核只更新 app/runtime
   else
     cp "$shell_bin" "$dir/$exe_name"

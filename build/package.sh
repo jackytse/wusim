@@ -29,8 +29,9 @@ PLATFORM="$OS-$ARCH"
 JAVA="$JAVA_HOME/bin/java$EXE"
 JRE_VERSION=$("$JAVA" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.version = \([0-9.]*\).*/\1/p' | head -1)
 # 内核用到的 JDK 模块：java.net.http（检查更新）、jdk.crypto.ec（Ed25519 验签）、jdk.unsupported（Netty）、
-# java.desktop（以后 1078 推流画面和拍照要用 AWT）。打包后会用这个 JRE 跑一遍内核自检，缺模块会直接失败
-MODULES=java.base,java.desktop,java.logging,java.net.http,jdk.crypto.ec,jdk.unsupported
+# java.desktop（以后 1078 推流画面和拍照要用 AWT）、jdk.charsets（GBK/GB2312，协议库报文解析要 Charset.forName）。
+# 打包后会用这个 JRE 跑一遍内核自检，缺模块会直接失败
+MODULES=java.base,java.desktop,java.logging,java.net.http,jdk.charsets,jdk.crypto.ec,jdk.unsupported
 
 zipdir() { # zipdir 目录 输出文件
   rm -f "$2"

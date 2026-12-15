@@ -155,11 +155,17 @@ fn webview_available() -> bool {
     tauri::webview_version().is_ok()
 }
 
-/// 找程序目录：免安装版和 Windows 安装版是 exe 所在目录；deb / AppImage 是 ../lib/Wusim
+/// 找程序目录：免安装版和 Windows 安装版是 exe 所在目录；deb / AppImage 是 ../lib/Wusim；
+/// macOS 安装版（dmg 里的 .app）是 ../Resources
 fn layout() -> Option<Layout> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?.to_path_buf();
-    let candidates = [dir.clone(), dir.join("../lib/Wusim"), dir.join("../lib/wusim")];
+    let candidates = [
+        dir.clone(),
+        dir.join("../lib/Wusim"),
+        dir.join("../lib/wusim"),
+        dir.join("../Resources"),
+    ];
     let base = candidates.into_iter().find(|p| p.join("current.json").is_file())?;
     let base = plain_path(base.canonicalize().unwrap_or(base));
     let appimage = std::env::var_os("APPIMAGE").is_some();

@@ -45,11 +45,12 @@
   <tr><th></th><th>Recommended</th><th>Portable</th></tr>
   <tr><td>Windows 10 / 11 (x64)</td><td><code>Wusim-version-windows-x86_64-setup.exe</code></td><td><code>Wusim-version-windows-x86_64-portable.zip</code></td></tr>
   <tr><td>Linux (x86_64)</td><td><code>Wusim-version-linux-amd64.deb</code></td><td><code>Wusim-version-linux-x86_64.AppImage</code></td></tr>
+  <tr><td>macOS (Apple silicon)</td><td><code>Wusim-version-macos-aarch64.dmg</code></td><td><code>Wusim-version-macos-aarch64-portable.zip</code></td></tr>
 </table>
 <ul>
-  <li>The <b>installer</b> installs for the current user, no administrator rights needed, with a Start menu entry.</li>
+  <li>The <b>installer</b> installs for the current user, no administrator rights needed, with a Start menu entry; on macOS, drag <code>Wusim.app</code> from the dmg to Applications.</li>
   <li>The <b>portable</b> edition runs right after unzipping and keeps its data in the <code>data</code> folder next to it — good for locked-down PCs, USB drives and side-by-side versions.</li>
-  <li>If Windows SmartScreen warns on first run, click "More info → Run anyway" (the app is not code-signed yet).</li>
+  <li>If Windows SmartScreen warns on first run, click "More info → Run anyway"; on macOS, right-click and choose "Open" if Gatekeeper says the developer cannot be verified (the app is not code-signed yet).</li>
   <li>Systems without WebView2 (such as Windows Server) open the UI in the system browser instead, with the same features.</li>
 </ul>
 

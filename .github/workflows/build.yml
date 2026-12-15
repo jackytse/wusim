@@ -220,3 +220,76 @@ jobs:
           name: wusim-linux
           path: build/out/dist/
           if-no-files-found: error
+
+  macos:
+    # Apple 芯片（arm64）：macos-latest 跑在 arm64 上，package.sh 识别为 macos-aarch64
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: 统一版本号
+        if: inputs.version != ''
+        run: bash build/set-version.sh "${{ inputs.version }}"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - name: 安装协议库
+        run: |
+          git clone --depth 1 https://github.com/xiaowu-iot/iot-protocols.git "$RUNNER_TEMP/iot-protocols"
+          mvn -B -q -f "$RUNNER_TEMP/iot-protocols/pom.xml" install -DskipTests
+
+      - name: 打包内核、前端、精简 JRE
+        run: bash build/package.sh core
+
+      - name: 编译外壳和安装包
+        working-directory: app
+        run: npx tauri build --bundles app,dmg
+
+      - name: 整理产物
+        run: |
+          app=$(ls -d app/src-tauri/target/release/bundle/macos/Wusim.app | head -1)
+          bash build/package.sh portable "$app"
+          ver=$(grep -o '"app": *"[^"]*"' build/out/pkg/current.json | cut -d'"' -f4)
+          dmg=$(ls app/src-tauri/target/release/bundle/dmg/*.dmg | head -1)
+          cp "$dmg" "build/out/dist/Wusim-$ver-macos-aarch64.dmg"
+          ls -la build/out/dist
+          echo '== dmg 里的程序结构'
+          mkdir -p "$RUNNER_TEMP/wusim-dmg"
+          hdiutil attach "$dmg" -mountpoint "$RUNNER_TEMP/wusim-dmg" -nobrowse
+          find "$RUNNER_TEMP/wusim-dmg" -maxdepth 6 \( -name 'Wusim.app' -o -name 'current.json' -o -name 'wusim-core.jar' \) | head -20
+          [ -f "$RUNNER_TEMP/wusim-dmg/Wusim.app/Contents/Resources/current.json" ] || { echo 'dmg 里的 .app 缺 current.json'; exit 1; }
+          [ -x "$RUNNER_TEMP/wusim-dmg/Wusim.app/Contents/MacOS/Wusim" ] || { echo 'dmg 里的 .app 缺可执行文件'; exit 1; }
+          hdiutil detach "$RUNNER_TEMP/wusim-dmg"
+          echo '== 免安装版结构'
+          unzip -q "build/out/dist/Wusim-$ver-macos-aarch64-portable.zip" -d "$RUNNER_TEMP/portable-check"
+          p="$RUNNER_TEMP/portable-check/Wusim/Wusim.app"
+          [ -f "$p/Contents/Resources/current.json" ] || { echo '免安装版缺 current.json'; exit 1; }
+          [ -f "$p/Contents/Resources/portable" ] || { echo '免安装版缺 portable 标记'; exit 1; }
+          [ -x "$p/Contents/MacOS/Wusim" ] || { echo '免安装版二进制没有执行位'; exit 1; }
+          find "$p/Contents/Resources" -maxdepth 3 -name 'wusim-core.jar' | head -5
+
+      - name: 冒烟：设备上线和收发（精简 JRE）
+        run: bash build/smoke.sh
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: wusim-macos
+          path: build/out/dist/
+          if-no-files-found: error

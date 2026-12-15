@@ -1,4 +1,4 @@
-# 发布：推 vX.Y.Z 标签触发。两个平台构建、冒烟 → 生成签名的 latest.json 和 SHA256SUMS → 建 GitHub Release 草稿。
+# 发布：推 vX.Y.Z 标签触发。三个平台构建、冒烟 → 生成签名的 latest.json 和 SHA256SUMS → 建 GitHub Release 草稿。
 # 草稿要人工检查（各平台装一遍、跑一遍冒烟）后在网页上点「发布」，发布后老版本才会提示更新。
 #
 # 需要仓库 secret WUSIM_UPDATE_KEY：更新签名私钥的内容（update-tool keygen 生成的那一行），由维护者自己放，不进仓库。
@@ -54,6 +54,11 @@ jobs:
           name: wusim-linux
           path: dist/linux
 
+      - uses: actions/download-artifact@v5
+        with:
+          name: wusim-macos
+          path: dist/macos
+
       - name: 检查签名私钥
         env:
           WUSIM_UPDATE_KEY: ${{ secrets.WUSIM_UPDATE_KEY }}
@@ -70,8 +75,11 @@ jobs:
           cp "dist/linux/wusim-app-$V.zip" release/
           cp dist/windows/wusim-runtime-*-windows-x86_64.zip dist/windows/wusim-shell-*-windows-x86_64.zip release/
           cp dist/linux/wusim-runtime-*-linux-x86_64.zip dist/linux/wusim-shell-*-linux-x86_64.zip release/
+          # macOS 不发布 shell 组件包：自动更新只替换 app/runtime，不碰 .app 里的二进制
+          cp dist/macos/wusim-runtime-*-macos-aarch64.zip release/
           cp "dist/windows/Wusim-$V-windows-x86_64-setup.exe" "dist/windows/Wusim-$V-windows-x86_64-portable.zip" release/
           cp "dist/linux/Wusim-$V-linux-amd64.deb" "dist/linux/Wusim-$V-linux-x86_64.AppImage" "dist/linux/Wusim-$V-linux-x86_64-portable.zip" release/
+          cp "dist/macos/Wusim-$V-macos-aarch64.dmg" "dist/macos/Wusim-$V-macos-aarch64-portable.zip" release/
           ls -la release
 
       - name: 生成签名的 latest.json
@@ -83,13 +91,18 @@ jobs:
           [ -f "build/notes/v$V.zh.md" ] && zh=$(cat "build/notes/v$V.zh.md")
           [ -f "build/notes/v$V.en.md" ] && en=$(cat "build/notes/v$V.en.md")
           base="https://github.com/xiaowu-iot/wusim/releases/download/$TAG/"
-          for p in windows-x86_64 linux-x86_64; do
+          for p in windows-x86_64 linux-x86_64 macos-aarch64; do
             rt=$(ls release/wusim-runtime-*-$p.zip); rtv=$(basename "$rt" | sed -e 's/^wusim-runtime-//' -e "s/-$p.zip$//")
             extra=()
-            [ "$p" = windows-x86_64 ] && extra=(--installer "release/Wusim-$V-windows-x86_64-setup.exe")
+            case "$p" in
+              windows-x86_64) extra=(--installer "release/Wusim-$V-windows-x86_64-setup.exe") ;;
+              macos-aarch64) extra=(--installer "release/Wusim-$V-macos-aarch64.dmg") ;;
+            esac
+            comps=(--component "app=$V=release/wusim-app-$V.zip" --component "runtime=$rtv=$rt")
+            # macOS 没有 shell 组件包，自动更新只换 app/runtime
+            [ "$p" = macos-aarch64 ] || comps+=(--component "shell=$V=release/wusim-shell-$V-$p.zip")
             java -jar tool/wusim-core.jar update-tool manifest --version "$V" --platform "$p" --base-url "$base" \
-              --component "app=$V=release/wusim-app-$V.zip" --component "runtime=$rtv=$rt" \
-              --component "shell=$V=release/wusim-shell-$V-$p.zip" "${extra[@]}" \
+              "${comps[@]}" "${extra[@]}" \
               --notes-zh "$zh" --notes-en "$en" --out release/latest.json
           done
           cat release/latest.json
@@ -111,6 +124,7 @@ jobs:
             echo "|---|---|---|"
             echo "| Windows x64 | \`Wusim-$V-windows-x86_64-setup.exe\` | \`Wusim-$V-windows-x86_64-portable.zip\` |"
             echo "| Linux x86_64 | \`Wusim-$V-linux-amd64.deb\` | \`Wusim-$V-linux-x86_64.AppImage\` |"
+            echo "| macOS Apple 芯片 | \`Wusim-$V-macos-aarch64.dmg\` | \`Wusim-$V-macos-aarch64-portable.zip\` |"
             echo
             echo "Windows 第一次运行如果提示「Windows 已保护你的电脑」：点「更多信息 → 仍要运行」（程序还没有代码签名）。"
             echo "If Windows SmartScreen warns on first run, click \"More info → Run anyway\" (the app is not code-signed yet)."

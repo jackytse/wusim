@@ -65,10 +65,11 @@ Get the file for your system from [Releases](https://github.com/xiaowu-iot/wusim
 |---|---|---|
 | Windows 10 / 11 (x64) | `Wusim-version-windows-x86_64-setup.exe` | `Wusim-version-windows-x86_64-portable.zip` |
 | Linux (x86_64) | `Wusim-version-linux-amd64.deb` | `Wusim-version-linux-x86_64.AppImage` |
+| macOS (Apple silicon) | `Wusim-version-macos-aarch64.dmg` | `Wusim-version-macos-aarch64-portable.zip` |
 
 - The installer installs for the current user without administrator rights; the portable edition runs right after unzipping and keeps its data next to it — good for locked-down PCs and USB drives.
-- The app is not code-signed yet. If Windows SmartScreen warns on first run, click "More info → Run anyway".
-- macOS and Linux ARM64 are planned.
+- The app is not code-signed yet. If Windows SmartScreen warns on first run, click "More info → Run anyway"; on macOS, right-click and choose "Open" if Gatekeeper says the developer cannot be verified.
+- Intel Macs and Linux ARM64 are not supported yet.
 
 ## Quick start
 
@@ -137,7 +138,7 @@ Architecture: the Tauri shell starts the Java core (trimmed JRE; it listens only
 
 - [x] v0.1: packet workbench, devices in bulk, scenarios and scheduled tasks, auto replies, log statistics, GB/T 32960, installer / portable editions with updates
 - [x] v0.2: GB/T 28181 video device simulation (registration, keepalive, catalog, mobile position, live streaming, PTZ, faults)
-- [ ] v0.3: GB/T 19056, HJ 1239; draw tracks on a map, import GPX / KML; scenario timeline; JT/T 1078 from local video files; macOS and Linux ARM64
+- [ ] v0.3: GB/T 19056, HJ 1239; draw tracks on a map, import GPX / KML; scenario timeline; JT/T 1078 from local video files; Intel Macs and Linux ARM64
 - [ ] v0.4: JT/T 809 subordinate platform; "simulated platform" mode for terminal makers; command-line runs from project files
 
 ## Contributing

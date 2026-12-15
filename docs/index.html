@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--ink-3);f
       <div class="dl">
         <div><b>Windows</b><span data-i18n="dWin">安装版 · 免安装版（zip）</span><em id="dlWin" data-i18n="soon">即将发布</em></div>
         <div><b>Linux</b><span data-i18n="dLinux">AppImage（免安装）· deb</span><em id="dlLinux" data-i18n="soon">即将发布</em></div>
-        <div><b>macOS</b><span data-i18n="dMac">Apple 芯片 / Intel</span><em data-i18n="plan">规划中</em></div>
+        <div><b>macOS</b><span data-i18n="dMac">Apple 芯片（dmg · 免安装 zip）</span><em id="dlMac" data-i18n="soon">即将发布</em></div>
       </div>
     </div>
   </section>
@@ -307,7 +307,7 @@ const I18N = {
     p809s:'规划中', p809:'下级平台模拟（平台级联），在后续版本加入。',
     pCustomStd:'自定义<small>私有扩展</small>', pCustom:'自定义消息 ID 和消息体，厂家私有附加信息也能造。',
     dTitle:'下载即用，自动更新', dDesc:'安装版和免安装版用同一个程序：安装版带开始菜单和文件关联；免安装版解压就能用，适合锁了权限的电脑和 U 盘。发布后在 GitHub Releases 下载，软件内自动检查更新。',
-    dBtn:'GitHub Releases', dWin:'安装版 · 免安装版（zip）', dLinux:'AppImage（免安装）· deb', dMac:'Apple 芯片 / Intel', soon:'即将发布', plan:'规划中',
+    dBtn:'GitHub Releases', dWin:'安装版 · 免安装版（zip）', dLinux:'AppImage（免安装）· deb', dMac:'Apple 芯片（dmg · 免安装 zip）', soon:'即将发布', plan:'规划中',
     o1t:'开源免费', o1d:'Apache-2.0 许可证，个人和商业项目都可以用，欢迎提 Issue 和 PR。',
     o2t:'多语言', o2d:'首版支持简体中文和英文，协议字段名也跟着切换，更多语言欢迎贡献。',
     o3t:'离线可用', o3d:'不需要账号、不连云端，内网和客户现场照样用，数据都在本机。',
@@ -340,7 +340,7 @@ const I18N = {
     p809s:'Planned', p809:'Lower-platform simulation (platform cascading) in a later release.',
     pCustomStd:'Custom<small>Private extensions</small>', pCustom:'Custom message IDs and bodies, including vendor-specific location extras.',
     dTitle:'Download and go, updates built in', dDesc:'Installer and portable editions share one program: the installer adds a Start menu entry and file association; the portable zip runs anywhere, even on locked-down PCs and USB drives. Releases are on GitHub, and the app checks for updates itself.',
-    dBtn:'GitHub Releases', dWin:'Installer · portable (zip)', dLinux:'AppImage (portable) · deb', dMac:'Apple silicon / Intel', soon:'Coming soon', plan:'Planned',
+    dBtn:'GitHub Releases', dWin:'Installer · portable (zip)', dLinux:'AppImage (portable) · deb', dMac:'Apple silicon (dmg · portable zip)', soon:'Coming soon', plan:'Planned',
     o1t:'Free and open source', o1d:'Apache-2.0 licensed, fine for personal and commercial use. Issues and PRs are welcome.',
     o2t:'Multilingual', o2d:'Simplified Chinese and English from day one, protocol field names included. More languages welcome.',
     o3t:'Works offline', o3d:'No account, no cloud. Works on intranets and customer sites; your data stays on your machine.',
@@ -409,6 +409,7 @@ function renderDownloads() {
   };
   put('dlWin', [link(find('-windows-x86_64-setup.exe'), d.dInstaller), link(find('-windows-x86_64-portable.zip'), d.dPortable)]);
   put('dlLinux', [link(find('-linux-amd64.deb'), 'deb'), link(find('-linux-x86_64.AppImage'), 'AppImage')]);
+  put('dlMac', [link(find('-macos-aarch64.dmg'), d.dInstaller), link(find('-macos-aarch64-portable.zip'), d.dPortable)]);
 }
 fetch('https://api.github.com/repos/xiaowu-iot/wusim/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
   .then(r => r.ok ? r.json() : null)

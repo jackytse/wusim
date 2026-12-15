@@ -65,10 +65,11 @@ Wusim 把这些装进一个桌面程序：选一条消息就出报文，粘贴�
 |---|---|---|
 | Windows 10 / 11（x64） | `Wusim-版本-windows-x86_64-setup.exe` | `Wusim-版本-windows-x86_64-portable.zip` |
 | Linux（x86_64） | `Wusim-版本-linux-amd64.deb` | `Wusim-版本-linux-x86_64.AppImage` |
+| macOS（Apple 芯片） | `Wusim-版本-macos-aarch64.dmg` | `Wusim-版本-macos-aarch64-portable.zip` |
 
 - 安装版按当前用户安装，不需要管理员权限；免安装版解压即用，数据放在程序旁边，适合锁了权限的电脑和 U 盘。
-- 程序暂未做代码签名，Windows 第一次运行如果提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」。
-- macOS、Linux ARM64 在规划中。
+- 程序暂未做代码签名，Windows 第一次运行如果提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」；macOS 第一次打开如果提示无法验证开发者，用右键「打开」。
+- Intel 芯片的 macOS 和 Linux ARM64 暂未支持。
 
 ## 快速开始
 
@@ -137,7 +138,7 @@ wusim/
 
 - [x] v0.1：报文工作台、设备和批量、场景和定时任务、自动应答、日志统计、32960、安装版 / 免安装版和自动更新
 - [x] v0.2：GB/T 28181 国标视频设备模拟（注册、心跳、目录、移动位置、点播推流、云台、异常开关）
-- [ ] v0.3：GB/T 19056、HJ 1239；地图上画轨迹、导入 GPX / KML；场景时间线；1078 推本地视频；macOS 和 Linux ARM64
+- [ ] v0.3：GB/T 19056、HJ 1239；地图上画轨迹、导入 GPX / KML；场景时间线；1078 推本地视频；Intel 芯片 macOS 和 Linux ARM64
 - [ ] v0.4：JT/T 809 下级平台模拟；「模拟平台」模式（给终端厂商测设备）；命令行读工程文件跑场景
 
 ## 参与贡献

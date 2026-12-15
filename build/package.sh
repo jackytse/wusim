@@ -32,9 +32,14 @@ JRE_VERSION=$("$JAVA" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *jav
 # java.desktop（以后 1078 推流画面和拍照要用 AWT）。打包后会用这个 JRE 跑一遍内核自检，缺模块会直接失败
 MODULES=java.base,java.desktop,java.logging,java.net.http,jdk.crypto.ec,jdk.unsupported
 
-zipdir() { # zipdir 目录 输出文件：用 JDK 自带的 jar 打普通 zip，各平台都有
+zipdir() { # zipdir 目录 输出文件
   rm -f "$2"
-  (cd "$1" && "$JAVA_HOME/bin/jar$EXE" --create --no-manifest --file "$2" .)
+  if [ "$OS" = macos ]; then
+    # macOS 用系统 zip：jar 打包会丢掉执行位，.app 里的二进制和 JRE/bin/java 解压后起不来
+    (cd "$1" && zip -q -r "$2" .)
+  else
+    (cd "$1" && "$JAVA_HOME/bin/jar$EXE" --create --no-manifest --file "$2" .)
+  fi
 }
 
 size() { du -sh "$1" | cut -f1; }
@@ -84,26 +89,41 @@ EOF
 }
 
 build_portable() {
-  local shell_bin=${1:?需要外壳可执行文件路径}
+  local shell_bin=${1:?需要外壳路径（macOS 上传 tauri 生成的 .app 目录）}
   [ -d "$PKG" ] || { echo "先运行 build/package.sh core"; exit 1; }
+  mkdir -p "$DIST"
   local name="Wusim"
   local exe_name="Wusim$EXE"
   [ "$OS" = linux ] && exe_name=wusim
   local dir="$OUT/portable/$name"
   rm -rf "$OUT/portable"
   mkdir -p "$dir"
-  cp "$shell_bin" "$dir/$exe_name"
-  chmod +x "$dir/$exe_name" || true
-  : > "$dir/portable"
-  cp "$PKG/current.json" "$dir/"
-  cp -r "$PKG/app" "$PKG/runtime" "$dir/"
+
+  if [ "$OS" = macos ]; then
+    # macOS 必须整个 .app 一起发：裸二进制没有 Info.plist，WKWebView 起不来。
+    # app/runtime/current.json 放进 Contents/Resources，外壳从 exe 的 ../Resources 找到；
+    # 加 portable 标记表示数据写在解压目录里。
+    [ -d "$shell_bin" ] || { echo "macOS 要传 .app 目录：$shell_bin"; exit 1; }
+    cp -r "$shell_bin" "$dir/Wusim.app"
+    local res="$dir/Wusim.app/Contents/Resources"
+    : > "$res/portable"
+    cp "$PKG/current.json" "$res/"
+    cp -r "$PKG/app" "$PKG/runtime" "$res/"
+    # macOS 不发布 shell 组件包：自动更新替换 .app 内的二进制会破坏资源结构，内核只更新 app/runtime
+  else
+    cp "$shell_bin" "$dir/$exe_name"
+    chmod +x "$dir/$exe_name" || true
+    : > "$dir/portable"
+    cp "$PKG/current.json" "$dir/"
+    cp -r "$PKG/app" "$PKG/runtime" "$dir/"
+
+    mkdir -p "$OUT/shell"
+    rm -rf "$OUT/shell"/*
+    cp "$shell_bin" "$OUT/shell/$exe_name"
+    zipdir "$OUT/shell" "$DIST/wusim-shell-$VERSION-$PLATFORM.zip"
+  fi
 
   zipdir "$OUT/portable" "$DIST/Wusim-$VERSION-$PLATFORM-portable.zip"
-  mkdir -p "$OUT/shell"
-  rm -rf "$OUT/shell"/*
-  cp "$shell_bin" "$OUT/shell/$exe_name"
-  zipdir "$OUT/shell" "$DIST/wusim-shell-$VERSION-$PLATFORM.zip"
-
   echo "外壳       $(size "$shell_bin")"
   echo "免安装目录 $(size "$dir")"
   ls -la "$DIST"
